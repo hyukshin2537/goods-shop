@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>로그인 · Goods Shop</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav id="top-nav"></nav>
+  <main class="container">
+    <form id="login-form" class="form-card">
+      <h1>로그인</h1>
+      <div class="form-row">
+        <label for="email">이메일</label>
+        <input id="email" type="email" required autocomplete="email" />
+      </div>
+      <div class="form-row">
+        <label for="password">비밀번호</label>
+        <input id="password" type="password" required autocomplete="current-password" />
+      </div>
+      <div class="form-actions">
+        <button class="btn-primary" type="submit">로그인</button>
+      </div>
+      <div id="msg" class="form-msg"></div>
+      <div class="form-foot">
+        계정이 없으신가요? <a href="signup.html">회원가입</a>
+      </div>
+    </form>
+  </main>
+  <script type="module">
+    import { renderNav } from './js/nav.js';
+    import { signIn } from './js/auth.js';
+    renderNav();
+    const form = document.getElementById('login-form');
+    const msg = document.getElementById('msg');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.textContent = '';
+      msg.className = 'form-msg';
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      try {
+        await signIn(email, password);
+        location.href = 'index.html';
+      } catch (err) {
+        msg.textContent = '로그인 실패: ' + err.message;
+        msg.className = 'form-msg error';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Goods Shop</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav id="top-nav"></nav>
+  <main class="container">
+    <h1>오늘의 굿즈</h1>
+    <p class="muted">클로드와 함께하는 작은 굿즈 컬렉션. 결제는 토스 테스트 모드입니다.</p>
+    <div id="product-list" class="product-grid" style="margin-top:24px"></div>
+  </main>
+  <script type="module">
+    import { renderNav } from './js/nav.js';
+    import { renderProducts } from './js/products.js';
+    renderNav();
+    renderProducts();
+  </script>
+  <script src="https://js.tosspayments.com/v2/standard"></script>
+</body>
+</html>

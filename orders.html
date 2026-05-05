@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>내 결제내역 · Goods Shop</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav id="top-nav"></nav>
+  <main class="container">
+    <h1>내 결제내역</h1>
+    <div id="orders-area" style="margin-top:20px">
+      <p class="muted">불러오는 중...</p>
+    </div>
+  </main>
+  <script type="module">
+    import { renderNav } from './js/nav.js';
+    import { requireAuth } from './js/auth.js';
+    import { supabase } from './js/supabase-client.js';
+    renderNav();
+    const session = await requireAuth();
+    if (!session) { /* redirected */ }
+    else {
+      const { data, error } = await supabase
+        .from('orders')
+        .select('*')
+        .order('created_at', { ascending: false });
+      const area = document.getElementById('orders-area');
+      if (error) {
+        area.innerHTML = `<p class="error">불러오기 실패: ${error.message}</p>`;
+      } else if (!data.length) {
+        area.innerHTML = `<p class="muted">아직 결제 내역이 없습니다.</p>`;
+      } else {
+        const fmt = n => n.toLocaleString('ko-KR') + '원';
+        const dt = s => new Date(s).toLocaleString('ko-KR');
+        area.innerHTML = `
+          <table class="orders-table">
+            <thead><tr>
+              <th>주문일시</th><th>상품</th><th>금액</th><th>상태</th><th>주문번호</th>
+            </tr></thead>
+            <tbody>
+              ${data.map(o => `
+                <tr>
+                  <td>${dt(o.created_at)}</td>
+                  <td>${o.product_name}</td>
+                  <td>${fmt(o.amount)}</td>
+                  <td><span class="status-pill status-${o.status}">${o.status}</span></td>
+                  <td><code>${o.toss_order_id.slice(0, 16)}...</code></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>

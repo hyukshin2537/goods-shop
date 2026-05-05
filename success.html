@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>결제 처리 중 · Goods Shop</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav id="top-nav"></nav>
+  <main class="container">
+    <div class="form-card" style="text-align:center">
+      <h1 id="title">결제 확인 중...</h1>
+      <p id="msg" class="muted">잠시만 기다려주세요.</p>
+      <div class="form-actions" id="actions" hidden>
+        <a class="btn-primary" href="orders.html">내 결제내역 보기</a>
+      </div>
+    </div>
+  </main>
+  <script type="module">
+    import { renderNav } from './js/nav.js';
+    import { SUPABASE_URL, SUPABASE_ANON_KEY } from './js/supabase-client.js';
+    renderNav();
+
+    const params = new URLSearchParams(location.search);
+    const paymentKey = params.get('paymentKey');
+    const orderId    = params.get('orderId');
+    const amount     = Number(params.get('amount'));
+
+    const title   = document.getElementById('title');
+    const msg     = document.getElementById('msg');
+    const actions = document.getElementById('actions');
+
+    if (!paymentKey || !orderId || !amount) {
+      title.textContent = '결제 정보가 부족합니다';
+      title.className = 'error';
+      msg.textContent = '메인으로 돌아가 다시 시도해주세요.';
+    } else {
+      try {
+        const resp = await fetch(`${SUPABASE_URL}/functions/v1/confirm-payment`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          },
+          body: JSON.stringify({ paymentKey, orderId, amount }),
+        });
+        const result = await resp.json();
+        if (resp.ok) {
+          title.textContent = '결제가 완료됐어요 🎉';
+          title.className = 'success';
+          msg.textContent = `주문번호: ${orderId}`;
+        } else {
+          title.textContent = '결제 확인 실패';
+          title.className = 'error';
+          msg.textContent = result.error || '알 수 없는 오류';
+        }
+      } catch (e) {
+        title.textContent = '결제 확인 실패';
+        title.className = 'error';
+        msg.textContent = e.message;
+      }
+      actions.hidden = false;
+    }
+  </script>
+</body>
+</html>

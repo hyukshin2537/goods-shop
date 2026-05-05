@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>관리자 · Goods Shop</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav id="top-nav"></nav>
+  <main class="container">
+    <h1>관리자: 전체 결제 내역</h1>
+    <div id="admin-area" style="margin-top:20px">
+      <p class="muted">불러오는 중...</p>
+    </div>
+  </main>
+  <script type="module">
+    import { renderNav } from './js/nav.js';
+    import { requireAuth, getUser, isAdmin } from './js/auth.js';
+    import { supabase } from './js/supabase-client.js';
+    renderNav();
+    const session = await requireAuth();
+    if (session) {
+      const user = await getUser();
+      const area = document.getElementById('admin-area');
+      if (!isAdmin(user)) {
+        area.innerHTML = `<p class="error">관리자만 접근할 수 있습니다.</p>`;
+      } else {
+        const { data, error } = await supabase
+          .from('orders')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (error) {
+          area.innerHTML = `<p class="error">불러오기 실패: ${error.message}</p>`;
+        } else if (!data.length) {
+          area.innerHTML = `<p class="muted">결제 내역이 아직 없습니다.</p>`;
+        } else {
+          const fmt = n => n.toLocaleString('ko-KR') + '원';
+          const dt = s => new Date(s).toLocaleString('ko-KR');
+          const totalPaid = data.filter(o => o.status === 'paid').reduce((s, o) => s + o.amount, 0);
+          area.innerHTML = `
+            <div class="callout">
+              <strong>전체 ${data.length}건</strong> · 결제완료 매출 합계 <strong>${fmt(totalPaid)}</strong>
+            </div>
+            <table class="orders-table">
+              <thead><tr>
+                <th>주문일시</th><th>구매자</th><th>상품</th><th>금액</th><th>상태</th><th>결제일시</th>
+              </tr></thead>
+              <tbody>
+                ${data.map(o => `
+                  <tr>
+                    <td>${dt(o.created_at)}</td>
+                    <td>${o.user_email}</td>
+                    <td>${o.product_name}</td>
+                    <td>${fmt(o.amount)}</td>
+                    <td><span class="status-pill status-${o.status}">${o.status}</span></td>
+                    <td>${o.paid_at ? dt(o.paid_at) : '-'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+        }
+      }
+    }
+  </script>
+</body>
+</html>

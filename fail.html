@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>결제 실패 · Goods Shop</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav id="top-nav"></nav>
+  <main class="container">
+    <div class="form-card" style="text-align:center">
+      <h1 class="error">결제가 취소되었거나 실패했어요</h1>
+      <p id="msg" class="muted"></p>
+      <div class="form-actions">
+        <a class="btn-primary" href="index.html">다시 둘러보기</a>
+      </div>
+    </div>
+  </main>
+  <script type="module">
+    import { renderNav } from './js/nav.js';
+    renderNav();
+    const params = new URLSearchParams(location.search);
+    const code = params.get('code');
+    const message = params.get('message');
+    const msg = document.getElementById('msg');
+    if (code || message) msg.textContent = `${code ?? ''} ${message ?? ''}`.trim();
+  </script>
+</body>
+</html>
